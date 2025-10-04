@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sleek Weather App</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define Inter font and a dark background */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d1117;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Custom gradient for the card background */
+        .weather-card-gradient {
+            background: linear-gradient(135deg, #2ecc71, #3498db);
+            /* Turquoise to Blue-ish gradient */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Style for the search input to match the image */
+        .search-input {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding-left: 1.5rem;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Loading spinner CSS */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body class="p-4">
+
+    <!-- Weather Widget Container -->
+    <div id="weather-card" class="weather-card-gradient 
+                                rounded-3xl w-full max-w-sm 
+                                p-6 sm:p-8 text-white text-center 
+                                transition-all duration-500 ease-in-out">
+
+        <!-- Search Bar and Button -->
+        <div class="flex space-x-3 mb-10">
+            <input type="text" id="city-input" placeholder="New York" class="search-input flex-grow rounded-full p-3 focus:outline-none 
+                          focus:ring-2 focus:ring-white/50 transition duration-300 placeholder-white/80">
+            <button id="search-button" class="bg-white/30 hover:bg-white/40 active:scale-95 transition 
+                           duration-200 w-12 h-12 rounded-full 
+                           flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Main Display Content -->
+        <div id="weather-content">
+            <!-- Weather Icon (Placeholder Sun SVG) -->
+            <div id="weather-icon-container" class="mb-4">
+                <!-- SVG for Sun icon (as seen in the image) -->
+                <svg id="weather-icon" class="w-24 h-24 mx-auto text-yellow-400" xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 512 512">
+                    <path fill="currentColor"
+                        d="M256 160c-53 0-96 43-96 96s43 96 96 96s96-43 96-96s-43-96-96-96zm246.4 80.5l-94.7-47.3c-21.3-10.6-35.7-33-35.7-57.9V56c0-13.3-10.7-24-24-24h-48c-13.3 0-24 10.7-24 24v79.4c0 24.9-14.4 47.3-35.7 57.9l-94.7 47.3C35.5 256 0 292.5 0 336c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64c-8.8 0-16-7.2-16-16s7.2-16 16-16h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32V56c0-13.3 10.7-24 24-24h48c13.3 0 24 10.7 24 24v79.4c0 24.9 14.4 47.3 35.7 57.9l94.7 47.3c14.7 7.3 32.5 7.3 47.2 0l94.7-47.3c21.3-10.6 35.7-33 35.7-57.9V56c0-13.3 10.7-24 24-24h48c13.3 0 24 10.7 24 24v79.4c0 24.9-14.4 47.3-35.7 57.9L498.4 240.5z" />
+                </svg>
+            </div>
+
+            <!-- Temperature -->
+            <p id="temperature" class="text-7xl font-light mb-2">
+                - - °C
+            </p>
+
+            <!-- City Name -->
+            <p id="city-name" class="text-3xl font-normal mb-10 capitalize">
+                -- City --
+            </p>
+
+            <!-- Details: Humidity & Wind Speed -->
+            <div class="flex justify-between border-t border-white/30 pt-4">
+
+                <!-- Humidity -->
+                <div class="flex flex-col items-center flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    <span id="humidity" class="text-xl font-semibold">-- %</span>
+                    <span class="text-xs opacity-80 mt-1">Humidity</span>
+                </div>
+
+                <div class="w-px h-12 bg-white/30 mx-4"></div>
+
+                <!-- Wind Speed -->
+                <div class="flex flex-col items-center flex-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-1" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <span id="wind-speed" class="text-xl font-semibold">-- km/h</span>
+                    <span class="text-xs opacity-80 mt-1">Wind Speed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error/Loading Message Area -->
+        <div id="message-area" class="text-center mt-4">
+            <!-- Initial message or error will appear here -->
+        </div>
+
+    </div>
+    <script>
+    // 1. Add your OpenWeatherMap API key here
+    const API_KEY = "295747373d8205caae82d61e1223eb26"; // <-- Replace with your real API key
+    const BASE_URL = "https://api.openweathermap.org/data/2.5/weather";
+
+    // 2. Get references to elements
+    const temperatureElement = document.getElementById("temperature");
+    const cityNameElement = document.getElementById("city-name");
+    const humidityElement = document.getElementById("humidity");
+    const windSpeedElement = document.getElementById("wind-speed");
+    const weatherIconContainer = document.getElementById("weather-icon-container");
+    const weatherCard = document.getElementById("weather-card");
+    const messageArea = document.getElementById("message-area");
+    const searchButton = document.getElementById("search-button");
+    const cityInput = document.getElementById("city-input");
+
+    // 3. Show messages
+    function showMessage(msg, isError) {
+        messageArea.innerHTML = `<p class="${isError ? 'text-red-500' : 'text-green-400'}">${msg}</p>`;
+    }
+
+    // 4. Retry fetch helper (optional)
+    async function fetchWithRetry(url, options = {}, retries = 3, delay = 1000) {
+        for (let i = 0; i < retries; i++) {
+            try {
+                return await fetch(url, options);
+            } catch (err) {
+                if (i < retries - 1) await new Promise(res => setTimeout(res, delay));
+                else throw err;
+            }
+        }
+    }
+
+    // 5. Get weather icon HTML based on condition
+    function getIconHTML(condition) {
+        condition = condition.toLowerCase();
+        if (condition.includes("cloud")) {
+            return `<svg class="w-24 h-24 mx-auto text-gray-300" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M400 384H128c-44.2 0-80-35.8-80-80s35.8-80 80-80h8c0-44.2 35.8-80 80-80s80 35.8 80 80h104c44.2 0 80 35.8 80 80s-35.8 80-80 80z"/></svg>`;
+        } else if (condition.includes("rain")) {
+            return `<svg class="w-24 h-24 mx-auto text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M400 384H128c-44.2 0-80-35.8-80-80s35.8-80 80-80h8c0-44.2 35.8-80 80-80s80 35.8 80 80h104c44.2 0 80 35.8 80 80s-35.8 80-80 80z"/></svg>`;
+        } else {
+            return `<svg class="w-24 h-24 mx-auto text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M256 160c-53 0-96 43-96 96s43 96 96 96 96-43 96-96-43-96-96-96zm246.4 80.5l-94.7-47.3c-21.3-10.6-35.7-33-35.7-57.9V56c0-13.3-10.7-24-24-24h-48c-13.3 0-24 10.7-24 24v79.4c0 24.9-14.4 47.3-35.7 57.9l-94.7 47.3C35.5 256 0 292.5 0 336c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64c-8.8 0-16-7.2-16-16s7.2-16 16-16h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32V56c0-13.3 10.7-24 24-24h48c13.3 0 24 10.7 24 24v79.4c0 24.9 14.4 47.3 35.7 57.9l94.7 47.3c14.7 7.3 32.5 7.3 47.2 0l94.7-47.3c21.3-10.6 35.7-33 35.7-57.9V56c0-13.3 10.7-24 24-24h48c13.3 0 24 10.7 24 24v79.4c0 24.9-14.4 47.3-35.7 57.9L498.4 240.5z"/></svg>`;
+        }
+    }
+
+    // 6. Fetch weather data
+    async function getWeatherData(city) {
+        if (!city) {
+            showMessage("Please enter a city name.", true);
+            return;
+        }
+
+        messageArea.innerHTML = '<div class="loader"></div>';
+
+        const url = `${BASE_URL}?q=${city}&appid=${API_KEY}&units=metric`;
+
+        try {
+            const response = await fetchWithRetry(url);
+            const data = await response.json();
+
+            if (data.cod === '404') {
+                showMessage(`City "${city}" not found.`, true);
+                return;
+            }
+
+            updateUI(data);
+
+        } catch (error) {
+            showMessage(`Could not fetch data. Check your API key/network.`, true);
+            console.error('Error fetching weather data:', error);
+        }
+    }
+
+    // 7. Update UI
+    function updateUI(data) {
+        const tempC = data.main.temp.toFixed(0);
+        temperatureElement.textContent = `${tempC}°C`;
+        cityNameElement.textContent = data.name;
+        humidityElement.textContent = `${data.main.humidity} %`;
+        const windKmH = (data.wind.speed * 3.6).toFixed(2);
+        windSpeedElement.textContent = `${windKmH} km/h`;
+
+        const weatherCondition = data.weather[0].main.toLowerCase();
+        weatherIconContainer.innerHTML = getIconHTML(weatherCondition);
+
+        const color1 = tempC > 20 ? '#f39c12' : '#2ecc71';
+        const color2 = tempC > 20 ? '#e74c3c' : '#3498db';
+        weatherCard.style.background = `linear-gradient(135deg, ${color1}, ${color2})`;
+
+        showMessage('Weather updated.', false);
+    }
+
+    // 8. Event listeners
+    searchButton.addEventListener('click', () => getWeatherData(cityInput.value));
+    cityInput.addEventListener('keyup', (e) => { if (e.key === 'Enter') getWeatherData(cityInput.value); });
+
+    // 9. Initial load
+    window.onload = () => {
+        getWeatherData('New Delhi');
+    };
+</script>
+
+</body>
+
+</html>
